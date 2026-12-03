@@ -1,0 +1,73 @@
+{
+  "hao.zig": [
+    "src/runtime.cy",
+    "src/std.cy",
+    "src/api.cy",
+    "src/abi.cy"
+  ],
+  "js/abi.zig": [
+    "src/bridge/qjs.c"
+  ],
+  "js/addon.zig": [
+    "src/addon.cy"
+  ],
+  "js/mod.zig": [
+    "src/bridge/qjs.c"
+  ],
+  "link.zig": [
+    "cyna.toml",
+    "cyna.lib.toml",
+    "build.sh"
+  ],
+  "qjs.zig": [
+    "src/runtime.cy",
+    "src/bridge/qjs.c"
+  ],
+  "std/ffi/Library.zig": [
+    "src/bridge/qjs.c",
+    "src/std/ffi/native.ts"
+  ],
+  "std/ffi/runtime.zig": [
+    "src/bridge/qjs.c",
+    "src/std/ffi/native.ts"
+  ],
+  "std/ffi/trampoline.zig": [
+    "src/bridge/qjs.c",
+    "src/std/ffi/native.ts"
+  ],
+  "std/ffi/types.zig": [
+    "src/bridge/qjs.c",
+    "src/std/ffi/native.ts"
+  ],
+  "std/test/registry.zig": [
+    "src/std/test/native.ts",
+    "src/bridge/qjs.c"
+  ],
+  "std/test/runner.zig": [
+    "src/std/test/native.ts",
+    "src/bridge/qjs.c"
+  ],
+  "telemetry/index.zig": [
+    "src/telemetry/interface.cy",
+    "src/bridge/telemetry.c",
+    "src/std/telemetry/native.ts"
+  ],
+  "telemetry/server.zig": [
+    "src/std/telemetry/console.ts",
+    "src/telemetry/dashboard.html"
+  ],
+  "telemetry/store.zig": [
+    "src/telemetry/interface.cy",
+    "src/bridge/telemetry.c",
+    "src/std/telemetry/native.ts"
+  ],
+  "telemetry/trace.zig": [
+    "src/telemetry/interface.cy",
+    "src/bridge/telemetry.c",
+    "src/std/telemetry/native.ts"
+  ],
+  "transpiler.zig": [
+    "src/bridge/qjs.c",
+    "libs/transpiler/src/"
+  ]
+}

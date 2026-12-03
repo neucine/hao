@@ -69,6 +69,12 @@ pub fn new_array(context: Context): JsValue {
     return bridge.new_array(context);
 }
 
+pub fn new_array_from(context: Context, count: c_int,
+    values: *const JsValue
+): JsValue {
+    return bridge.new_array_from(context, count, values);
+}
+
 pub fn new_number(context: Context, value: f64): JsValue {
     const bits = value as! c_llong;
     return bridge.new_number_bits(context, bits);
@@ -172,7 +178,7 @@ pub fn read_string(context: Context, value: JsValue): ?string {
         index = index + 1;
     }
     bridge.free_c_string(context, pointer);
-    return string.from(bytes[..]);
+    return string.from(bytes[..]) catch (code) => none;
 }
 
 pub fn string(context: Context, value: string): JsValue {

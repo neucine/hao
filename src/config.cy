@@ -96,7 +96,10 @@ fn parse_console_enabled(raw: string): bool ! ConfigError {
             lower.push(byte);
         }
     }
-    return parse_bool(string.from(lower[..]));
+    const lower_text = string.from(lower[..]) catch (code) {
+        panic("ASCII configuration key contains invalid UTF-8");
+    };
+    return parse_bool(lower_text);
 }
 
 fn parse_port(raw: string): u16 ! ConfigError {

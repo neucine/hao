@@ -12,7 +12,7 @@ fn failure(handle: c_size_t, message: string): void {
 
 fn text(pointer: *const c_uchar, length: c_size_t): string {
     const bytes = copy_bytes(pointer, length as usize);
-    return string.from(bytes[..]);
+    return string.from(bytes[..]) catch (code) => "";
 }
 
 pub fn embed_abi_version(): c_uint {

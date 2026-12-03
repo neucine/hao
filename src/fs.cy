@@ -1,4 +1,4 @@
-import { create_dir, exists } from std.fs;
+import { mkdir, exists } from std.fs;
 import { dirname } from std.path;
 import { HaoReadError, read_bytes_limited } from .file_bytes;
 
@@ -12,7 +12,7 @@ pub fn read_file_limited(path: string, max_bytes: usize): ?string {
     const content = read_bytes_limited(path, max_bytes as c_size_t) catch (code) {
         return none;
     };
-    return string.from(content[..]);
+    return string.from(content[..]) catch (code) => none;
 }
 
 pub fn script_read_error(path: string, limit: usize): i32 {
@@ -61,7 +61,7 @@ pub fn make_path(path: string): i32 {
     if make_path(parent) != 0 {
         return 1;
     }
-    create_dir(path.clone()) catch (code) {
+    mkdir(path.clone()) catch (code) {
         const created = exists(path) catch (other) => false;
         if not created {
             return 1;

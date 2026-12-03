@@ -24,17 +24,9 @@ shared_files = {
 if not zig_files:
     raise SystemExit(f"no Zig source files found in {reference}")
 
-exceptions: dict[str, list[str]] = {}
-for line in (port / "docs/PORT_PARITY.md").read_text().splitlines():
-    columns = line.split("|")
-    if len(columns) < 4 or ".zig`" not in columns[1]:
-        continue
-    legacy = re.findall(r"`([^`]+\.zig)`", columns[1])
-    destinations = re.findall(r"`([^`]+)`", columns[2])
-    for path in legacy:
-        if path in exceptions:
-            raise SystemExit(f"duplicate port mapping: {path}")
-        exceptions[path] = destinations
+exceptions: dict[str, list[str]] = json.loads(
+    (port / "test/port/layout_exceptions.json").read_text()
+)
 
 c_only: dict[str, str] = {}
 for line in (port / "docs/NATIVE_BOUNDARIES.md").read_text().splitlines():

@@ -95,7 +95,9 @@ pub fn parse(path: string): ?Connection {
         return none;
     };
     const view = content[..];
-    const source = string.from(view);
+    const source = string.from(view) catch (code) {
+        return none;
+    };
     const value = parse_json(source) catch (code) {
         return none;
     };

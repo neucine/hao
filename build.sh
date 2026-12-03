@@ -3,7 +3,7 @@ set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$repo_root"
-cyna_revision=623d2853e2fa397bc6fcf38cfb9288ef8011c739
+cyna_revision=3a7879561e3d5ab4629babf5371be806bd7a3c86
 cyna_source=${HAO_CYNA_SOURCE:-"$repo_root/.deps/cyna-source"}
 if ! git -C "$cyna_source" rev-parse --git-dir >/dev/null 2>&1; then
     git clone --quiet https://github.com/neucine/cyna.git "$cyna_source"

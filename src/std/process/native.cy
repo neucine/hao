@@ -55,7 +55,10 @@ fn arguments(value: &const Value): ?List<string> {
 
 pub fn run_json(options_pointer: *const c_uchar, options_len: c_size_t, stdout_output: *c_uchar, stderr_output: *c_uchar, capacity: c_size_t, result: *RunResult): c_int {
     const bytes = copy_bytes(options_pointer, options_len as usize);
-    const options = parse(string.from(bytes[..])) catch (code) {
+    const options_text = string.from(bytes[..]) catch (code) {
+        return 1;
+    };
+    const options = parse(options_text) catch (code) {
         return 1;
     };
     const cmd = field(&options, "cmd");

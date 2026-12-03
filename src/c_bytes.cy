@@ -23,5 +23,5 @@ pub fn copy_bytes(pointer: *const c_uchar, length: usize): List<u8> {
 
 pub fn text_from_c(pointer: *const c_uchar): string {
     const bytes = copy_bytes(pointer, c_strlen(pointer) as usize);
-    return string.from(bytes[..]);
+    return string.from(bytes[..]) catch (code) => "";
 }

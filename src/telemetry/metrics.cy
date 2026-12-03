@@ -12,7 +12,8 @@ fn valid_text(value: string, required: bool): bool {
 pub fn text_valid(pointer: *const c_uchar, length: c_size_t, required: c_int): c_int {
     if pointer == (0 as! *const c_uchar) { return 0; }
     const bytes = copy_bytes(pointer, length as usize);
-    if valid_text(string.from(bytes[..]), required != 0) { return 1; }
+    const value = string.from(bytes[..]) catch (code) { return 0; };
+    if valid_text(value, required != 0) { return 1; }
     return 0;
 }
 

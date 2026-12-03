@@ -68,6 +68,9 @@ pub extern c("JS_NewCFunction2") fn new_c_function(context: Context,
 ): JsValue;
 pub extern c("JS_NewObject") fn new_object(context: Context): JsValue;
 pub extern c("JS_NewArray") fn new_array(context: Context): JsValue;
+pub extern c("JS_NewArrayFrom") fn new_array_from(context: Context,
+    count: c_int, values: *const JsValue
+): JsValue;
 pub extern c("JS_NewNumber") fn new_number(context: Context,
     value: c_double
 ): JsValue;

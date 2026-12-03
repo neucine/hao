@@ -96,7 +96,7 @@ pub fn lexical_absolute(path: string): ?string {
             position = position + 1;
         }
     }
-    return string.from(output[..]);
+    return string.from(output[..]) catch (code) => none;
 }
 
 pub fn lexical_absolute_c(path_pointer: *const c_uchar): ?*c_uchar {
@@ -152,7 +152,10 @@ pub fn relative_c(base_pointer: *const c_uchar,
     for byte in specifier.bytes() {
         joined.push(byte);
     }
-    if lexical_absolute(string.from(joined[..])) is normalized {
+    const joined_text = string.from(joined[..]) catch (code) {
+        return none;
+    };
+    if lexical_absolute(joined_text) is normalized {
         const bytes = normalized.bytes();
         const storage = runtime_alloc((bytes.len() + 1) as c_size_t);
         if storage == (0 as! *c_void) {

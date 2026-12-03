@@ -10,7 +10,9 @@ pub fn fs_read_alloc(path_pointer: *const c_uchar,
         return none;
     }
     const path_bytes = copy_bytes(path_pointer, path_length as usize);
-    const path = string.from(path_bytes[..]);
+    const path = string.from(path_bytes[..]) catch (code) {
+        return none;
+    };
     const content = read_bytes_limited(path, limit) catch (code) {
         return none;
     };

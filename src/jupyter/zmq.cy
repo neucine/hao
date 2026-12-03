@@ -27,7 +27,7 @@ pub fn field(handle: c_size_t, code: i32): ?string {
     const length = native_field_length(handle, code as c_int);
     if native_field(handle, code as c_int) is pointer {
         const bytes = copy_bytes(pointer, length as usize);
-        return string.from(bytes[..]);
+        return string.from(bytes[..]) catch (error) => none;
     }
     return none;
 }

@@ -4,99 +4,42 @@
 
 # Hao JS
 
-Hao JS is an embeddable JavaScript and TypeScript runtime for native
-projects.
+Hao runs JavaScript and TypeScript inside native applications. It can also run a
+script from the command line. Applications can add their own modules alongside
+Hao's built-in `std:` modules for files, HTTP, processes, tests, and more.
 
-It is meant for projects that want to run JS/TS inside a native host, expose a
-few first-party modules, and keep the host language close to the script world.
-Hao owns the runtime layer: loading modules, running async work, registering
-native bindings, and giving scripts a stable `std:` module namespace.
+## Get started
 
-## Modules
+Hao currently builds on macOS arm64. The build downloads and compiles its pinned
+Cyna compiler. Install Zig 0.17.0, Git, Python 3, curl, and a C compiler first.
 
-Hao reserves `std:` for runtime modules.
-
-Current modules include:
-
-- `std:runtime`
-- `std:fs`
-- `std:process`
-- [`std:http`](docs/http.md): native HTTP server, buffered requests, and bounded-memory downloads
-- `std:ffi`
-- `std:telemetry`
-- `std:util`
-- `std:test`
-- `std:plot`
-
-Host projects should use their own prefixes, such as `affon:` or `myapp:`, for
-their product modules.
-
-## Third-Party Packages
-
-Hao loads third-party packages from `node_modules` using package manifests. A
-package must include `package.json` and expose entry points through `exports` or
-`main`. Resolved entries are accepted only when they are ESM-compatible by a
-safe whitelist: `.mjs`, `.mts`, `.ts`, native addon libraries, or `.js` inside a
-package that declares `"type": "module"`.
-
-```json
-{
-  "type": "module",
-  "exports": {
-    ".": "./index.ts",
-    "./native": "./native.dylib"
-  }
-}
+```sh
+git clone https://github.com/neucine/hao.git
+cd hao
+sh build.sh
+./build/hao-cyna --version
 ```
 
-CommonJS packages, ambiguous `.js` entries, and unexported package subpaths are
-rejected by the module loader.
+Create `hello.ts`:
 
-Set `RUNTIME_PACKAGE_PATH` to add package search roots before Hao walks ancestor
-`node_modules` directories. Entries use the platform path delimiter (`:` on
-macOS/Linux, `;` on Windows), and each root should contain package directories:
-
-```bash
-RUNTIME_PACKAGE_PATH="../packages:../vendor/node_modules" hao app/main.ts
+```ts
+console.log("Hello from Hao");
 ```
 
-With that configuration, `import "foo"` checks `../packages/foo`, then
-`../vendor/node_modules/foo`, then the usual `node_modules` chain.
+Run it:
+
+```sh
+./build/hao-cyna hello.ts
+```
+
+To use Hao inside a native application, start with [embedding Hao](docs/embedding.md).
 
 ## Guides
 
-- [Embedding Hao](docs/embedding.md)
-- [Native Addons](docs/addons.md)
+- [HTTP](docs/http.md)
+- [Native addons](docs/addons.md)
 - [Telemetry](docs/telemetry.md)
-- [Releasing Hao](docs/releasing.md)
-- [TODO](docs/TODO.md)
+- [Embedding Hao](docs/embedding.md)
 
-## Try It
-
-```bash
-hao path/to/main.ts
-hao --version
-```
-
-Run tests:
-
-```bash
-hao test test/e2e/runtime
-```
-
-## Development
-
-Build Hao on macOS arm64:
-
-The build fetches and compiles pinned Cyna source revision `e16127d` with Zig 0.17.0.
-See [Cyna build requirements](docs/implementation.md).
-
-```bash
-sh build.sh
-./build/hao-cyna path/to/main.ts
-./build/hao-cyna test test/e2e
-```
-
-The implementation boundaries and additional checks are in
-[docs/implementation.md](docs/implementation.md). The previous Zig implementation is retained
-on the `legacy` branch.
+Hao also loads compatible ES modules from `node_modules`. See the
+[release guide](docs/releasing.md) if you maintain the runtime.

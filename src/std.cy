@@ -1,4 +1,4 @@
-import { read_file } from std.fs;
+import { read_file_limited } from .fs;
 import { join, dirname } from std.path;
 import { exe_path } from std.process;
 import { Runtime } from .runtime;
@@ -6,10 +6,11 @@ import { Runtime } from .runtime;
 fn install_one(runtime: &const Runtime, directory: string, name: string, filename: string): i32 {
     const parts: [2]string = [directory.clone(), filename];
     const path = join(parts[..]);
-    const source = read_file(path) catch (code) {
-        return 1;
-    };
-    return runtime.register_source_module(name, source);
+    const source = read_file_limited(path, 10 * 1024 * 1024);
+    if source is content {
+        return runtime.register_source_module(name, content);
+    }
+    return 1;
 }
 
 pub fn install_from(runtime: &const Runtime, module_directory: string): i32 {

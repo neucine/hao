@@ -1,13 +1,13 @@
-import { read_dir, exists, DirEntryKind } from std.fs;
+import { ls, exists, FileKind } from std.fs;
 import { join } from std.path;
 
 fn is_directory(path: string): bool {
-    const entries = read_dir(path) catch (code) { return false; };
+    const entries = ls(path) catch (code) { return false; };
     return true;
 }
 
 pub fn collect(path: string, files: &List<string>): i32 {
-    const entries = read_dir(path.clone()) catch (code) {
+    const entries = ls(path.clone()) catch (code) {
         const present = exists(path.clone()) catch (error) => false;
         if present {
             files.push(path);
@@ -17,13 +17,13 @@ pub fn collect(path: string, files: &List<string>): i32 {
     for entry in entries {
         const parts: [2]string = [path.clone(), entry.name.clone()];
         const child = join(parts[..]);
-        if entry.kind == DirEntryKind.dir {
+        if entry.kind == FileKind.dir {
             if collect(child, files) != 0 {
                 return 1;
             }
-        } else if entry.kind == DirEntryKind.file and child.ends_with(".test.ts") {
+        } else if entry.kind == FileKind.file and child.ends_with(".test.ts") {
             files.push(child);
-        } else if entry.kind == DirEntryKind.other {
+        } else if entry.kind == FileKind.other {
             if is_directory(child.clone()) {
                 if collect(child, files) != 0 { return 1; }
             } else if child.ends_with(".test.ts") {
