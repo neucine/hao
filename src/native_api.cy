@@ -23,7 +23,7 @@ pub fn register_native_module(runtime: &const Runtime, specifier: string,
     const bytes = specifier.bytes();
     return runtime_register_native(
         runtime.handle,
-        bytes.ptr as! *const c_uchar,
+        bytes.ptr as~ *const c_uchar,
         bytes.len() as c_size_t,
         loader
     ) as i32;

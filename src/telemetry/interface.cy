@@ -1,13 +1,13 @@
 import { native_metric, native_span_start, native_span_trace, native_span_id, native_span_sampled, native_span_pending, native_event_start, native_attribute, native_record_finish, native_span_end } from .bridge.telemetry;
 import { Backend, Metric, SpanHandle, SpanKind, SpanStatus, TraceContext, Attribute } from std.telemetry;
 
-
 fn emit_metric(context: usize, metric: Metric, value: i64, set: c_int): void {
     const scope = metric.group.bytes();
     const name = metric.name.bytes();
-    native_metric(context as c_size_t, scope.ptr as! *const c_uchar, scope.len() as c_size_t,
-        name.ptr as! *const c_uchar, name.len() as c_size_t, metric.kind as c_int,
-        metric.unit as c_int, value as c_llong, set);
+    native_metric(context as c_size_t, scope.ptr as~ *const c_uchar, scope.len() as c_size_t,
+        name.ptr as~ *const c_uchar, name.len() as c_size_t, metric.kind as c_int,
+        metric.unit as c_int, value as c_llong, set
+    );
 }
 
 fn metric_add(context: usize, metric: Metric, value: i64): void {
@@ -23,22 +23,32 @@ fn append_attributes(record: c_size_t, attributes: []const Attribute): void {
         const key = attribute.key.bytes();
         const value = attribute.text.bytes();
         var boolean: c_int = 0;
-        if attribute.boolean { boolean = 1; }
-        native_attribute(record, key.ptr as! *const c_uchar, key.len() as c_size_t,
+        if attribute.boolean {
+            boolean = 1;
+        }
+        native_attribute(record, key.ptr as~ *const c_uchar, key.len() as c_size_t,
             attribute.kind as c_int, boolean, attribute.integer as c_llong, attribute.float as c_double,
-            value.ptr as! *const c_uchar, value.len() as c_size_t);
+            value.ptr as~ *const c_uchar, value.len() as c_size_t
+        );
     }
 }
 
 fn span_start(context: usize, parent: TraceContext, timestamp: i64, name: string,
-    kind: SpanKind, attributes: []const Attribute): SpanHandle {
+    kind: SpanKind, attributes: []const Attribute
+): SpanHandle {
     const bytes = name.bytes();
     var sampled: c_int = 0;
-    if parent.sampled { sampled = 1; }
+    if parent.sampled {
+        sampled = 1;
+    }
     const handle = native_span_start(context as c_size_t, parent.trace_id as c_ullong, parent.span_id as c_ullong,
-        sampled, timestamp as c_llong, bytes.ptr as! *const c_uchar, bytes.len() as c_size_t, kind as c_int);
+        sampled, timestamp as c_llong, bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t, kind as c_int
+    );
     if handle == 0 {
-        return SpanHandle { id: 0, context: parent };
+        return SpanHandle {
+            id: 0,
+            context: parent
+        };
     }
     const pending = native_span_pending(handle);
     if pending != 0 {
@@ -56,11 +66,15 @@ fn span_start(context: usize, parent: TraceContext, timestamp: i64, name: string
 }
 
 fn span_event(context: usize, handle: usize, timestamp: i64, name: string,
-    attributes: []const Attribute): void {
+    attributes: []const Attribute
+): void {
     const bytes = name.bytes();
     const record = native_event_start(handle as c_size_t, timestamp as c_llong,
-        bytes.ptr as! *const c_uchar, bytes.len() as c_size_t);
-    if record == 0 { return; }
+        bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t
+    );
+    if record == 0 {
+        return;
+    }
     append_attributes(record, attributes);
     native_record_finish(handle as c_size_t, record);
 }

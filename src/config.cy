@@ -64,16 +64,20 @@ pub fn runtime_size_settings(): RuntimeSizeSettings ! ConfigError {
         trace_records: 4096
     };
     if env_get("RUNTIME_QJS_STACK_SIZE") is raw {
-        result.stack_size = try positive_size(raw);
+        result.stack_size = positive_size(raw)!;
     }
     if env_get("RUNTIME_QJS_GC_THRESHOLD") is raw {
-        if raw.len() != 0 { result.gc_threshold = try positive_size(raw); }
+        if raw.len() != 0 {
+            result.gc_threshold = positive_size(raw)!;
+        }
     }
     if env_get("RUNTIME_LIBUV_THREADPOOL_SIZE") is raw {
-        if raw.len() != 0 { result.thread_pool_size = try positive_size(raw); }
+        if raw.len() != 0 {
+            result.thread_pool_size = positive_size(raw)!;
+        }
     }
     if env_get("RUNTIME_TELEMETRY_TRACE_RECORDS") is raw {
-        result.trace_records = try positive_size(raw);
+        result.trace_records = positive_size(raw)!;
     }
     return result;
 }
@@ -127,7 +131,7 @@ fn parse_port(raw: string): u16 ! ConfigError {
     if negative {
         throw ConfigError.invalid_value;
     }
-    const value = try parse_positive_usize(digits);
+    const value = parse_positive_usize(digits)!;
     if value > 65535 {
         throw ConfigError.invalid_value;
     }
@@ -138,17 +142,20 @@ pub fn telemetry_console_settings(): TelemetryConsoleSettings ! ConfigError {
     var enabled = false;
     var port: u16 = 0;
     if env_get("RUNTIME_TELEMETRY_CONSOLE") is raw_enabled {
-        enabled = try parse_console_enabled(raw_enabled);
+        enabled = parse_console_enabled(raw_enabled)!;
     }
     if env_get("RUNTIME_TELEMETRY_CONSOLE_PORT") is raw_port {
-        port = try parse_port(raw_port);
+        port = parse_port(raw_port)!;
     }
-    return TelemetryConsoleSettings { enabled: enabled, port: port };
+    return TelemetryConsoleSettings {
+        enabled: enabled,
+        port: port
+    };
 }
 
 pub fn native_stack_trace_enabled(): bool ! ConfigError {
     if env_get("RUNTIME_NATIVE_STACK_TRACE") is raw {
-        return try parse_console_enabled(raw);
+        return parse_console_enabled(raw)!;
     }
     return false;
 }
@@ -225,17 +232,22 @@ fn load_line(raw: string): i32 {
         return 0;
     }
     for byte in key.bytes() {
-        if byte == 0 { return 3; }
+        if byte == 0 {
+            return 3;
+        }
     }
     const raw_value = content_before_comment(line.slice(equals + 1, line.len()));
     const content = raw_value.bytes();
     var value = raw_value.clone();
     if content.len() >= 2 and ((content[0] == 34 and content[content.len() - 1] == 34) or
-                               (content[0] == 39 and content[content.len() - 1] == 39)) {
+        (content[0] == 39 and content[content.len() - 1] == 39)
+    ) {
         value = raw_value.slice(1, raw_value.len() - 1);
     }
     for byte in value.bytes() {
-        if byte == 0 { return 2; }
+        if byte == 0 {
+            return 2;
+        }
     }
     if env_get(key.clone()) is existing {
         return 0;
@@ -284,6 +296,8 @@ pub fn load_dotenv(): i32 {
 
 fn dotenv_file_error(path: string): i32 {
     const reason = script_read_error(path, 1024 * 1024);
-    if reason == 4 { return 5; }
+    if reason == 4 {
+        return 5;
+    }
     return 2 + reason as i32;
 }

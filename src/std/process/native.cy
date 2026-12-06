@@ -69,7 +69,9 @@ pub fn run_json(options_pointer: *const c_uchar, options_len: c_size_t, stdout_o
             for value in values {
                 const value_bytes = value.bytes();
                 for byte in value_bytes {
-                    if byte == 0 { break; }
+                    if byte == 0 {
+                        break;
+                    }
                     argument_bytes.push(byte);
                 }
                 argument_bytes.push(0);
@@ -77,27 +79,37 @@ pub fn run_json(options_pointer: *const c_uchar, options_len: c_size_t, stdout_o
             const program_bytes = program.bytes();
             var program_len: usize = 0;
             for byte in program_bytes {
-                if byte == 0 { break; }
+                if byte == 0 {
+                    break;
+                }
                 program_len = program_len + 1;
             }
-            if program_len == 0 { return 3; }
+            if program_len == 0 {
+                return 3;
+            }
             if field(&options, "cwd") is directory {
                 const cwd_bytes = directory.bytes();
                 var cwd_len: usize = 0;
                 for byte in cwd_bytes {
-                    if byte == 0 { break; }
+                    if byte == 0 {
+                        break;
+                    }
                     cwd_len = cwd_len + 1;
                 }
-                if cwd_len == 0 { return 3; }
-                return execute(program_bytes.ptr as! *const c_uchar, program_len as c_size_t,
-                    argument_bytes.view().ptr as! *const c_uchar, argument_bytes.len() as c_size_t, values.len() as c_size_t,
-                    cwd_bytes.ptr as! *const c_uchar, cwd_len as c_size_t,
-                    stdout_output, stderr_output, capacity, result);
+                if cwd_len == 0 {
+                    return 3;
+                }
+                return execute(program_bytes.ptr as~ *const c_uchar, program_len as c_size_t,
+                    argument_bytes.view().ptr as~ *const c_uchar, argument_bytes.len() as c_size_t, values.len() as c_size_t,
+                    cwd_bytes.ptr as~ *const c_uchar, cwd_len as c_size_t,
+                    stdout_output, stderr_output, capacity, result
+                );
             }
             const empty = "".bytes();
-            return execute(program_bytes.ptr as! *const c_uchar, program_len as c_size_t,
-                argument_bytes.view().ptr as! *const c_uchar, argument_bytes.len() as c_size_t, values.len() as c_size_t,
-                empty.ptr as! *const c_uchar, 0, stdout_output, stderr_output, capacity, result);
+            return execute(program_bytes.ptr as~ *const c_uchar, program_len as c_size_t,
+                argument_bytes.view().ptr as~ *const c_uchar, argument_bytes.len() as c_size_t, values.len() as c_size_t,
+                empty.ptr as~ *const c_uchar, 0, stdout_output, stderr_output, capacity, result
+            );
         }
     }
     return 1;

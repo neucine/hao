@@ -15,8 +15,8 @@ pub fn lexical_absolute(path: string): ?string {
     var input: List<u8> = list<u8>();
     const path_bytes = path.bytes();
     const has_drive = path_bytes.len() >= 3 and
-        is_ascii_letter(path_bytes[0]) and path_bytes[1] == 58 and
-        is_separator(path_bytes[2]);
+    is_ascii_letter(path_bytes[0]) and path_bytes[1] == 58 and
+    is_separator(path_bytes[2]);
     const is_absolute = path_bytes.len() > 0 and is_separator(path_bytes[0]);
     var output: List<u8> = list<u8>();
     var input_index: usize = 0;
@@ -31,8 +31,8 @@ pub fn lexical_absolute(path: string): ?string {
         };
         const directory_bytes = directory.bytes();
         const directory_drive = directory_bytes.len() >= 3 and
-            is_ascii_letter(directory_bytes[0]) and directory_bytes[1] == 58 and
-            is_separator(directory_bytes[2]);
+        is_ascii_letter(directory_bytes[0]) and directory_bytes[1] == 58 and
+        is_separator(directory_bytes[2]);
         var directory_index: usize = 0;
         if directory_drive {
             output.push(directory_bytes[0]);
@@ -100,18 +100,18 @@ pub fn lexical_absolute(path: string): ?string {
 }
 
 pub fn lexical_absolute_c(path_pointer: *const c_uchar): ?*c_uchar {
-    if path_pointer == (0 as! *const c_uchar) {
+    if path_pointer == (0 as~ *const c_uchar) {
         return none;
     }
     const path = text_from_c(path_pointer);
     if lexical_absolute(path) is normalized {
         const bytes = normalized.bytes();
         const storage = runtime_alloc((bytes.len() + 1) as c_size_t);
-        if storage == (0 as! *c_void) {
+        if storage == (0 as~ *c_void) {
             return none;
         }
-        const output = storage as! *c_uchar;
-        copy_output(output, bytes.ptr as! *const c_uchar, bytes.len() as c_size_t);
+        const output = storage as~ *c_uchar;
+        copy_output(output, bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t);
         unchecked {
             *(output + bytes.len()) = 0;
         }
@@ -123,8 +123,8 @@ pub fn lexical_absolute_c(path_pointer: *const c_uchar): ?*c_uchar {
 pub fn relative_c(base_pointer: *const c_uchar,
     specifier_pointer: *const c_uchar
 ): ?*c_uchar {
-    if base_pointer == (0 as! *const c_uchar) or
-    specifier_pointer == (0 as! *const c_uchar) {
+    if base_pointer == (0 as~ *const c_uchar) or
+    specifier_pointer == (0 as~ *const c_uchar) {
         return none;
     }
     const base = text_from_c(base_pointer);
@@ -158,11 +158,11 @@ pub fn relative_c(base_pointer: *const c_uchar,
     if lexical_absolute(joined_text) is normalized {
         const bytes = normalized.bytes();
         const storage = runtime_alloc((bytes.len() + 1) as c_size_t);
-        if storage == (0 as! *c_void) {
+        if storage == (0 as~ *c_void) {
             return none;
         }
-        const output = storage as! *c_uchar;
-        copy_output(output, bytes.ptr as! *const c_uchar, bytes.len() as c_size_t);
+        const output = storage as~ *c_uchar;
+        copy_output(output, bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t);
         unchecked {
             *(output + bytes.len()) = 0;
         }

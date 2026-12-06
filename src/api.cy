@@ -4,10 +4,9 @@ import { install_from } from .std;
 import { copy_bytes } from .c_bytes;
 import { Metric, MetricKind, MetricUnit, SpanKind, SpanStatus, root_context, int_attribute, Attribute } from std.telemetry;
 
-
 fn failure(handle: c_size_t, message: string): void {
     const bytes = message.bytes();
-    set_error(handle, bytes.ptr as! *const c_uchar, bytes.len() as c_size_t);
+    set_error(handle, bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t);
 }
 
 fn text(pointer: *const c_uchar, length: c_size_t): string {
@@ -16,19 +15,29 @@ fn text(pointer: *const c_uchar, length: c_size_t): string {
 }
 
 pub fn embed_abi_version(): c_uint {
-    return 5 as c_uint;
+    return 5;
 }
 
 // Internal embedding probe for the Cyna telemetry backend integration test.
 pub fn embed_telemetry_probe(handle: c_size_t): c_int {
-    if handle == 0 { return 1; }
-    const runtime = Runtime { handle: handle };
+    if handle == 0 {
+        return 1;
+    }
+    const runtime = Runtime {
+        handle: handle
+    };
     const backend = runtime.telemetry();
-    backend.add(Metric { group: "cyna.probe", name: "runs", kind: MetricKind.counter,
-        unit: MetricUnit.count }, 3);
+    backend.add(Metric {
+        group: "cyna.probe",
+        name: "runs",
+        kind: MetricKind.counter,
+        unit: MetricUnit.count
+    }, 3);
     const attributes: List<Attribute> = [int_attribute("step", 42)];
     const scope = backend.start_span(root_context(), "cyna.probe", SpanKind.internal, attributes.storage[..]);
-    if scope.handle.id == 0 { return 1; }
+    if scope.handle.id == 0 {
+        return 1;
+    }
     scope.event("cyna.event", attributes.storage[..]);
     scope.end(SpanStatus.ok);
     return 0;
@@ -43,7 +52,9 @@ pub fn embed_new(): c_size_t {
 
 pub fn embed_free(handle: c_size_t): void {
     if handle != 0 {
-        const runtime = Runtime { handle: handle };
+        const runtime = Runtime {
+            handle: handle
+        };
         runtime.deinit();
     }
 }
@@ -57,7 +68,9 @@ pub fn embed_eval(handle: c_size_t, source: *const c_uchar, source_len: c_size_t
         return 1;
     }
     clear_error(handle);
-    const runtime = Runtime { handle: handle };
+    const runtime = Runtime {
+        handle: handle
+    };
     const status = runtime.eval(text(source, source_len), text(filename, filename_len));
     if status != 0 {
         failure(handle, "Module evaluation failed");
@@ -70,7 +83,9 @@ pub fn embed_run_until_idle(handle: c_size_t): c_int {
         return 1;
     }
     clear_error(handle);
-    const runtime = Runtime { handle: handle };
+    const runtime = Runtime {
+        handle: handle
+    };
     const status = runtime.run_until_idle();
     if status != 0 {
         failure(handle, "Event loop failed");
@@ -87,7 +102,9 @@ pub fn embed_register_module(handle: c_size_t, name: *const c_uchar, name_len: c
         return 1;
     }
     clear_error(handle);
-    const runtime = Runtime { handle: handle };
+    const runtime = Runtime {
+        handle: handle
+    };
     const status = runtime.register_source_module(text(name, name_len), text(source, source_len));
     if status != 0 {
         failure(handle, "Module registration failed");
@@ -104,7 +121,9 @@ pub fn embed_install_std(handle: c_size_t, directory: *const c_uchar, directory_
         return 1;
     }
     clear_error(handle);
-    const runtime = Runtime { handle: handle };
+    const runtime = Runtime {
+        handle: handle
+    };
     const status = install_from(&runtime, text(directory, directory_len));
     if status != 0 {
         failure(handle, "Standard module installation failed");

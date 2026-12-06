@@ -17,7 +17,7 @@ extern {
 
 fn read(path: string, max_bytes: c_size_t, exact: bool): List<u8> !HaoReadError {
     const path_bytes = path.bytes();
-    const native_length = hao_bounded_read_length(path_bytes.ptr as! *const c_uchar,
+    const native_length = hao_bounded_read_length(path_bytes.ptr as~ *const c_uchar,
         path_bytes.len() as c_size_t, max_bytes
     );
     if native_length < 0 {
@@ -46,8 +46,8 @@ fn read(path: string, max_bytes: c_size_t, exact: bool): List<u8> !HaoReadError 
     if exact {
         exact_code = 1;
     }
-    const status = hao_bounded_read_into(path_bytes.ptr as! *const c_uchar,
-        path_bytes.len() as c_size_t, bytes.storage[..].ptr as! *c_uchar,
+    const status = hao_bounded_read_into(path_bytes.ptr as~ *const c_uchar,
+        path_bytes.len() as c_size_t, bytes.storage[..].ptr as~ *c_uchar,
         length as c_size_t, exact_code
     );
     if status != 0 {
@@ -69,9 +69,9 @@ fn read(path: string, max_bytes: c_size_t, exact: bool): List<u8> !HaoReadError 
 }
 
 pub fn read_bytes_limited(path: string, max_bytes: c_size_t): List<u8> !HaoReadError {
-    return try read(path, max_bytes, false);
+    return read(path, max_bytes, false)!;
 }
 
 pub fn read_bytes_limited_exact(path: string, max_bytes: c_size_t): List<u8> !HaoReadError {
-    return try read(path, max_bytes, true);
+    return read(path, max_bytes, true)!;
 }

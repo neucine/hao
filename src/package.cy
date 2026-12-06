@@ -6,12 +6,15 @@ import { Value, parse } from std.json;
 import { copy_output, text_from_c } from .c_bytes;
 import { is_addon_path } from .addon;
 
-
 fn path_exists(path: string): bool {
     const bytes = path.bytes();
-    if bytes.len() > 4096 { return false; }
+    if bytes.len() > 4096 {
+        return false;
+    }
     for byte in bytes {
-        if byte == 0 { return false; }
+        if byte == 0 {
+            return false;
+        }
     }
     return exists(path) catch (code) => false;
 }
@@ -22,11 +25,17 @@ struct Resolution {
 }
 
 fn failed(code: i32): Resolution {
-    return Resolution { path: none, error: code };
+    return Resolution {
+        path: none,
+        error: code
+    };
 }
 
 fn found(path: string): Resolution {
-    return Resolution { path: path, error: 0 };
+    return Resolution {
+        path: path,
+        error: 0
+    };
 }
 
 fn join2(first: string, second: string): string {
@@ -95,7 +104,9 @@ fn package_name(specifier: string): string {
         while index < bytes.len() and bytes[index] != 47 {
             index = index + 1;
         }
-        if index == bytes.len() { return specifier.clone(); }
+        if index == bytes.len() {
+            return specifier.clone();
+        }
         index = index + 1;
         while index < bytes.len() {
             if bytes[index] == 47 or bytes[index] == 58 {
@@ -106,12 +117,16 @@ fn package_name(specifier: string): string {
         return specifier.clone();
     }
     while index < bytes.len() {
-        if bytes[index] == 58 { return specifier.slice(0, index); }
+        if bytes[index] == 58 {
+            return specifier.slice(0, index);
+        }
         index = index + 1;
     }
     index = 0;
     while index < bytes.len() {
-        if bytes[index] == 47 { return specifier.slice(0, index); }
+        if bytes[index] == 47 {
+            return specifier.slice(0, index);
+        }
         index = index + 1;
     }
     return specifier.clone();
@@ -172,7 +187,9 @@ fn find_entry(root: string, entry: string, package_type: ?string): Resolution {
         // missing, while a directory followed by '/' still exists.
         const access_path = $"{root}/{candidate}";
         if path_exists(access_path) {
-            if supported_entry(candidate, package_type) { return found(path); }
+            if supported_entry(candidate, package_type) {
+                return found(path);
+            }
             return failed(-3);
         }
     }
@@ -197,7 +214,9 @@ fn resolve_in(root: string, subpath: string): Resolution {
         return failed(-5);
     } else {
         const present = path_exists(manifest_path);
-        if present { return failed(-1); }
+        if present {
+            return failed(-1);
+        }
         return failed(-4);
     }
 }
@@ -256,7 +275,7 @@ pub fn resolve_package(base_pointer: *const c_uchar, specifier_pointer: *const c
         if bytes.len() >= capacity as usize or bytes.len() > 4095 {
             return -1;
         }
-        copy_output(output, bytes.ptr as! *const c_uchar, bytes.len() as c_size_t);
+        copy_output(output, bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t);
         return bytes.len() as c_int;
     }
     return resolution.error as c_int;

@@ -8,8 +8,10 @@ pub struct Snapshot {
 pub fn snapshot(): Snapshot {
     var values: [2]c_ullong = [0, 0];
     const view = values[..];
-    const base = view.ptr as! *c_ullong;
-    unchecked { native_snapshot(base, base + 1); }
+    const base = view.ptr as~ *c_ullong;
+    unchecked {
+        native_snapshot(base, base + 1);
+    }
     return Snapshot {
         resident_bytes: values[0] as u64,
         physical_footprint_bytes: values[1] as u64,

@@ -1,24 +1,35 @@
 fn byte_at(source: *const c_uchar, index: usize): u8 {
-    unchecked { return *(source + index) as u8; }
+    unchecked {
+        return *(source + index) as u8;
+    }
 }
 
 fn starts_with(source: *const c_uchar, start: usize, count: usize, prefix: string): bool {
     const bytes = prefix.bytes();
-    if count < bytes.len() { return false; }
+    if count < bytes.len() {
+        return false;
+    }
     var index: usize = 0;
     while index < bytes.len() {
-        if byte_at(source, start + index) != bytes[index] { return false; }
+        if byte_at(source, start + index) != bytes[index] {
+            return false;
+        }
         index = index + 1;
     }
     return true;
 }
 
 fn append(output: *c_uchar, capacity: usize, at: usize,
-    source: *const c_uchar, start: usize, count: usize): usize {
-    if at > capacity or count > capacity - at { return capacity + 1; }
+    source: *const c_uchar, start: usize, count: usize
+): usize {
+    if at > capacity or count > capacity - at {
+        return capacity + 1;
+    }
     var index: usize = 0;
     while index < count {
-        unchecked { *(output + at + index) = *(source + start + index); }
+        unchecked {
+            *(output + at + index) = *(source + start + index);
+        }
         index = index + 1;
     }
     return at + count;
@@ -26,16 +37,19 @@ fn append(output: *c_uchar, capacity: usize, at: usize,
 
 fn append_text(output: *c_uchar, capacity: usize, at: usize, text: string): usize {
     const bytes = text.bytes();
-    return append(output, capacity, at, bytes.ptr as! *const c_uchar, 0, bytes.len());
+    return append(output, capacity, at, bytes.ptr as~ *const c_uchar, 0, bytes.len());
 }
 
 pub fn rewrite_declarations(source: *const c_uchar, length: usize,
-    output: *c_uchar, capacity: usize): ?usize {
+    output: *c_uchar, capacity: usize
+): ?usize {
     var at: usize = 0;
     var line: usize = 0;
     while line < length {
         var end = line;
-        while end < length and byte_at(source, end) != 10 { end = end + 1; }
+        while end < length and byte_at(source, end) != 10 {
+            end = end + 1;
+        }
         const count = end - line;
         if starts_with(source, line, count, "const ") {
             at = append_text(output, capacity, at, "var ");
@@ -47,7 +61,9 @@ pub fn rewrite_declarations(source: *const c_uchar, length: usize,
             var name_end: usize = 6;
             while name_end < count {
                 const byte = byte_at(source, line + name_end);
-                if byte == 32 or byte == 123 or byte == 9 { break; }
+                if byte == 32 or byte == 123 or byte == 9 {
+                    break;
+                }
                 name_end = name_end + 1;
             }
             if name_end > 6 {
@@ -64,13 +80,18 @@ pub fn rewrite_declarations(source: *const c_uchar, length: usize,
         }
         line = end + 1;
     }
-    if at > capacity { return none; }
+    if at > capacity {
+        return none;
+    }
     return at;
 }
 
 pub fn rewrite_cell_c(source: *const c_uchar,
-    length: c_size_t, output: *c_uchar, capacity: c_size_t): c_size_t {
+    length: c_size_t, output: *c_uchar, capacity: c_size_t
+): c_size_t {
     const written = rewrite_declarations(source, length as usize, output, capacity as usize);
-    if written is none { return capacity + 1; }
+    if written is none {
+        return capacity + 1;
+    }
     return written as c_size_t;
 }

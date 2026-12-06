@@ -9,7 +9,6 @@ import { telemetry_console_settings, native_stack_trace_enabled, runtime_size_se
 import { host as telemetry_host } from .telemetry.interface;
 import { Backend } from std.telemetry;
 
-
 pub struct Runtime {
     pub handle: c_size_t;
 
@@ -25,9 +24,12 @@ pub struct Runtime {
             return none;
         };
         var console_enabled: c_int = 0;
-        if console.enabled { console_enabled = 1; }
+        if console.enabled {
+            console_enabled = 1;
+        }
         const handle = runtime_new(sizes.stack_size as c_size_t, sizes.gc_threshold as c_size_t,
-            sizes.thread_pool_size as c_size_t, sizes.trace_records as c_size_t, console_enabled);
+            sizes.thread_pool_size as c_size_t, sizes.trace_records as c_size_t, console_enabled
+        );
         if handle == 0 {
             return none;
         }
@@ -37,7 +39,9 @@ pub struct Runtime {
         }
         runtime_set_telemetry_console(handle, console_enabled, console.port as c_ushort);
         var stack_enabled: c_int = 0;
-        if native_stack { stack_enabled = 1; }
+        if native_stack {
+            stack_enabled = 1;
+        }
         runtime_set_native_stack_trace(handle, stack_enabled);
         return Runtime {
             handle: handle
@@ -63,9 +67,10 @@ pub struct Runtime {
     pub fn eval_cell(self: &const Runtime, source: string, filename: string): ?string {
         const source_bytes = source.bytes();
         const name_bytes = filename.bytes();
-        if runtime_eval_cell(self.handle, source_bytes.ptr as! *const c_uchar,
-            source_bytes.len() as c_size_t, name_bytes.ptr as! *const c_uchar,
-            name_bytes.len() as c_size_t) is pointer {
+        if runtime_eval_cell(self.handle, source_bytes.ptr as~ *const c_uchar,
+            source_bytes.len() as c_size_t, name_bytes.ptr as~ *const c_uchar,
+            name_bytes.len() as c_size_t
+        ) is pointer {
             const packet = text_from_c(pointer);
             runtime_free_text(pointer);
             return packet;
@@ -74,18 +79,22 @@ pub struct Runtime {
     }
 
     pub fn run_until_idle(self: &const Runtime): i32 {
-        const loop = Loop { handle: self.handle };
+        const loop = Loop {
+            handle: self.handle
+        };
         return loop.run_until_idle();
     }
 
     pub fn drain_jobs(self: &const Runtime): i32 {
-        const loop = Loop { handle: self.handle };
+        const loop = Loop {
+            handle: self.handle
+        };
         return loop.drain_jobs();
     }
 
     pub fn drain_test_jobs(self: &const Runtime, path: string): i32 {
         const bytes = path.bytes();
-        return runtime_drain_test(self.handle, bytes.ptr as! *const c_uchar, bytes.len() as c_size_t) as i32;
+        return runtime_drain_test(self.handle, bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t) as i32;
     }
 
     pub fn register_source_module(self: &const Runtime, name: string, source: string): i32 {
@@ -94,7 +103,7 @@ pub struct Runtime {
 
     pub fn start_tests(self: &const Runtime, grep: string): i32 {
         const bytes = grep.bytes();
-        return runtime_start_tests(self.handle, bytes.ptr as! *const c_uchar, bytes.len() as c_size_t) as i32;
+        return runtime_start_tests(self.handle, bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t) as i32;
     }
 
     pub fn test_failures(self: &const Runtime): i32 {
@@ -103,11 +112,12 @@ pub struct Runtime {
 
     pub fn set_test_file_counts(self: &const Runtime, loaded: usize, failed: usize, total: usize): i32 {
         return runtime_set_test_file_counts(self.handle, loaded as c_size_t,
-            failed as c_size_t, total as c_size_t) as i32;
+            failed as c_size_t, total as c_size_t
+        ) as i32;
     }
 
     pub fn set_executable_path(self: &const Runtime, path: string): i32 {
         const bytes = path.bytes();
-        return runtime_set_executable(self.handle, bytes.ptr as! *const c_uchar, bytes.len() as c_size_t) as i32;
+        return runtime_set_executable(self.handle, bytes.ptr as~ *const c_uchar, bytes.len() as c_size_t) as i32;
     }
 }

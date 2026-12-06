@@ -76,7 +76,7 @@ pub fn new_array_from(context: Context, count: c_int,
 }
 
 pub fn new_number(context: Context, value: f64): JsValue {
-    const bits = value as! c_llong;
+    const bits = value as~ c_llong;
     return bridge.new_number_bits(context, bits);
 }
 
@@ -185,7 +185,7 @@ pub fn string(context: Context, value: string): JsValue {
     const bytes = value.bytes();
     return bridge.new_string_len(
         context,
-        bytes.ptr as! *const c_char,
+        bytes.ptr as~ *const c_char,
         bytes.len() as c_size_t
     );
 }
@@ -224,7 +224,7 @@ pub fn set_dynamic_string(context: Context, object: JsValue, name: string,
     const bytes = name.bytes();
     const atom = bridge.new_atom_len(
         context,
-        bytes.ptr as! *const c_char,
+        bytes.ptr as~ *const c_char,
         bytes.len() as c_size_t
     );
     defer bridge.free_atom(context, atom);
@@ -239,7 +239,7 @@ pub fn set_dynamic_value(context: Context, object: JsValue, name: string,
     const bytes = name.bytes();
     const atom = bridge.new_atom_len(
         context,
-        bytes.ptr as! *const c_char,
+        bytes.ptr as~ *const c_char,
         bytes.len() as c_size_t
     );
     defer bridge.free_atom(context, atom);
