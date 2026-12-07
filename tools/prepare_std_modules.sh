@@ -4,6 +4,24 @@ set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_root"
 
+if [ -z "${PYTHON:-}" ]; then
+  for candidate in python3 python; do
+    resolved=$(command -v "$candidate" 2>/dev/null || true)
+    case "$resolved" in
+      ""|*[Ww]indows[Aa]pps*) continue ;;
+    esac
+    if "$candidate" -c '' >/dev/null 2>&1; then
+      PYTHON="$candidate"
+      break
+    fi
+  done
+fi
+[ -n "${PYTHON:-}" ] || {
+  echo "python3 or python is required" >&2
+  exit 1
+}
+export PYTHON
+
 mkdir -p build/modules
 cp src/std/runtime/index.ts build/modules/runtime.ts
 cp src/std/fs/index.ts build/modules/fs.ts
@@ -19,7 +37,7 @@ cp src/std/http/server.ts build/modules/http_server.ts
 cp src/std/telemetry/index.ts build/modules/telemetry.ts
 cp src/std/telemetry/native.ts build/modules/telemetry_native.ts
 cp src/std/telemetry/console.ts build/modules/telemetry_console.ts
-python3 - src/telemetry/dashboard.html build/modules/telemetry_dashboard.ts <<'PY'
+"$PYTHON" - src/telemetry/dashboard.html build/modules/telemetry_dashboard.ts <<'PY'
 import json
 import pathlib
 import sys
