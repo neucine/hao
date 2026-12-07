@@ -6,6 +6,16 @@ deps="$repo_root/.deps"
 install="$deps/install"
 mkdir -p "$deps" "$install/include" "$install/lib"
 
+sha256_file() {
+    if command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$1" | cut -d ' ' -f 1
+    elif command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -d ' ' -f 1
+    else
+        python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$1"
+    fi
+}
+
 fetch_source() {
     name=$1
     url=$2
@@ -16,7 +26,7 @@ fetch_source() {
         curl --fail --location --retry 3 --silent --show-error "$url" -o "$archive.tmp"
         mv "$archive.tmp" "$archive"
     fi
-    actual=$(shasum -a 256 "$archive" | cut -d ' ' -f 1)
+    actual=$(sha256_file "$archive")
     if [ "$actual" != "$expected" ]; then
         echo "Checksum mismatch for $name: $actual" >&2
         exit 1
