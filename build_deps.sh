@@ -57,6 +57,9 @@ if [ ! -f "$install/lib/libuv.a" ]; then
         -DLIBUV_BUILD_SHARED=OFF -DLIBUV_BUILD_TESTS=OFF -DLIBUV_BUILD_BENCH=OFF
     cmake --build "$deps/libuv-build" --parallel --config Release
     cmake --install "$deps/libuv-build" --config Release
+    if [ -f "$install/lib/libuv.lib" ] && [ ! -f "$install/lib/uv.lib" ]; then
+        cp "$install/lib/libuv.lib" "$install/lib/uv.lib"
+    fi
 fi
 
 cargo build --release --locked --manifest-path "$repo_root/libs/transpiler/Cargo.toml"
