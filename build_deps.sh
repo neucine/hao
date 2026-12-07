@@ -52,11 +52,49 @@ if [ ! -f "$install/lib/libquickjs.a" ]; then
 fi
 
 if [ ! -f "$install/lib/libuv.a" ]; then
-    cmake -S "$deps/libuv" -B "$deps/libuv-build" \
-        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$install" \
-        -DLIBUV_BUILD_SHARED=OFF -DLIBUV_BUILD_TESTS=OFF -DLIBUV_BUILD_BENCH=OFF
-    cmake --build "$deps/libuv-build" --parallel --config Release
-    cmake --install "$deps/libuv-build" --config Release
+    case "$(uname -s)" in
+        MINGW*|MSYS*|CYGWIN*)
+            # Build libuv with the MinGW compiler that Cyna links with. An
+            # MSVC-built archive records `/DEFAULTLIB:OLDNAMES`, and lld-link
+            # fails on it because GNU linkers have no OLDNAMES import library.
+            mingw_bin=
+            for candidate in /c/msys64/mingw64/bin /mingw64/bin /mingw32/bin; do
+                if [ -x "$candidate/cc" ] && [ -x "$candidate/ar" ]; then
+                    mingw_bin=$candidate
+                    break
+                fi
+            done
+            [ -n "$mingw_bin" ] || {
+                echo "MinGW cc and ar are required to build libuv on Windows" >&2
+                exit 1
+            }
+            mingw_cc=$mingw_bin/cc
+            mingw_ar=$mingw_bin/ar
+            uv_objects="$deps/libuv-objects"
+            rm -rf "$uv_objects"
+            mkdir -p "$uv_objects"
+            for source in "$deps"/libuv/src/*.c "$deps"/libuv/src/win/*.c; do
+                "$mingw_cc" -O2 -c "$source" \
+                    -I "$deps/libuv/include" -I "$deps/libuv/src" \
+                    -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00 \
+                    -D_CRT_DECLARE_NONSTDC_NAMES=0 \
+                    -o "$uv_objects/$(basename "$source" .c).o"
+            done
+            "$mingw_ar" rcs "$install/lib/libuv.a" "$uv_objects"/*.o
+            rm -rf "$uv_objects"
+            rm -f "$install/lib/libuv.lib" "$install/lib/uv.lib"
+            mkdir -p "$install/include/uv"
+            cp "$deps"/libuv/include/uv/*.h "$install/include/uv/"
+            cp "$deps"/libuv/include/uv.h "$install/include/uv.h"
+            ;;
+        *)
+            cmake -S "$deps/libuv" -B "$deps/libuv-build" \
+                -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$install" \
+                -DLIBUV_BUILD_SHARED=OFF -DLIBUV_BUILD_TESTS=OFF -DLIBUV_BUILD_BENCH=OFF
+            cmake --build "$deps/libuv-build" --parallel --config Release
+            cmake --install "$deps/libuv-build" --config Release
+            ;;
+    esac
     if [ -f "$install/lib/libuv.lib" ] && [ ! -f "$install/lib/uv.lib" ]; then
         cp "$install/lib/libuv.lib" "$install/lib/uv.lib"
     fi
