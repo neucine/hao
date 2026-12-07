@@ -6,7 +6,7 @@ entry = "src/main.cy"
 
 [c]
 sources = ["src/bridge/qjs.c", "src/bridge/allocator.c", "src/bridge/host.c", "src/bridge/bounded_read.c", "src/bridge/jupyter.c", "src/bridge/telemetry.c"]
-include_paths = [".deps/install/include", "/opt/homebrew/include"]
+include_paths = [".deps/install/include", "/opt/homebrew/include", "C:/msys64/mingw64/include", "C:/msys64/mingw64/x86_64-w64-mingw32/include"]
 
 [link]
 libs = ["quickjs", "uv", "hao_transpiler", "curl", "ffi", "zmq", "crypto"]
