@@ -1,4 +1,4 @@
-import { Value, parse as parse_json, encode } from std.json;
+import { Value, parse as parse_json, stringify } from std.json;
 import { Runtime } from .runtime;
 import { script_read_error } from .fs;
 import { install } from .std;
@@ -124,7 +124,7 @@ fn remember(history: &List<HistoryEntry>, line: u32, code: string): void {
 
 fn json_string(text: string): string {
     const value: Value = .string(text);
-    return encode(&value);
+    return stringify(&value, false);
 }
 
 fn text_or_empty(value: ?string): string {

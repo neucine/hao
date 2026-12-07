@@ -1,10 +1,15 @@
 import { exists } from std.fs;
 import { read_file_limited } from .fs;
 import { dirname, join } from std.path;
-import { env_get } from std.process;
+import { Env } from std.process;
 import { Value, parse } from std.json;
 import { copy_output, text_from_c } from .c_bytes;
 import { is_addon_path } from .addon;
+
+fn read_env(key: string): ?string {
+    var env = Env.load() catch (problem) { return none; };
+    return env[key];
+}
 
 fn path_exists(path: string): bool {
     const bytes = path.bytes();
@@ -230,7 +235,7 @@ fn resolve(base: string, specifier: string): Resolution {
     if name.len() < specifier.len() {
         subpath = specifier.slice(name.len() + 1, specifier.len());
     }
-    if env_get("RUNTIME_PACKAGE_PATH") is roots {
+    if read_env("RUNTIME_PACKAGE_PATH") is roots {
         var start: usize = 0;
         const bytes = roots.bytes();
         var index: usize = 0;

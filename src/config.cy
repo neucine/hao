@@ -1,8 +1,18 @@
 import { exists } from std.fs;
 import { read_file_limited } from .fs;
-import { env_get, env_set } from std.process;
+import { Env, ProcessError } from std.process;
 
 import { script_read_error } from .fs;
+
+fn read_env(key: string): ?string {
+    var env = Env.load() catch (problem) { return none; };
+    return env[key];
+}
+
+fn write_env(key: string, value: string): void ! ProcessError {
+    var env = Env.load()!;
+    env.set(key, value)!;
+}
 
 pub enum ConfigError: i32 {
     invalid_value = 0,
@@ -63,20 +73,20 @@ pub fn runtime_size_settings(): RuntimeSizeSettings ! ConfigError {
         thread_pool_size: 0,
         trace_records: 4096
     };
-    if env_get("RUNTIME_QJS_STACK_SIZE") is raw {
+    if read_env("RUNTIME_QJS_STACK_SIZE") is raw {
         result.stack_size = positive_size(raw)!;
     }
-    if env_get("RUNTIME_QJS_GC_THRESHOLD") is raw {
+    if read_env("RUNTIME_QJS_GC_THRESHOLD") is raw {
         if raw.len() != 0 {
             result.gc_threshold = positive_size(raw)!;
         }
     }
-    if env_get("RUNTIME_LIBUV_THREADPOOL_SIZE") is raw {
+    if read_env("RUNTIME_LIBUV_THREADPOOL_SIZE") is raw {
         if raw.len() != 0 {
             result.thread_pool_size = positive_size(raw)!;
         }
     }
-    if env_get("RUNTIME_TELEMETRY_TRACE_RECORDS") is raw {
+    if read_env("RUNTIME_TELEMETRY_TRACE_RECORDS") is raw {
         result.trace_records = positive_size(raw)!;
     }
     return result;
@@ -141,10 +151,10 @@ fn parse_port(raw: string): u16 ! ConfigError {
 pub fn telemetry_console_settings(): TelemetryConsoleSettings ! ConfigError {
     var enabled = false;
     var port: u16 = 0;
-    if env_get("RUNTIME_TELEMETRY_CONSOLE") is raw_enabled {
+    if read_env("RUNTIME_TELEMETRY_CONSOLE") is raw_enabled {
         enabled = parse_console_enabled(raw_enabled)!;
     }
-    if env_get("RUNTIME_TELEMETRY_CONSOLE_PORT") is raw_port {
+    if read_env("RUNTIME_TELEMETRY_CONSOLE_PORT") is raw_port {
         port = parse_port(raw_port)!;
     }
     return TelemetryConsoleSettings {
@@ -154,7 +164,7 @@ pub fn telemetry_console_settings(): TelemetryConsoleSettings ! ConfigError {
 }
 
 pub fn native_stack_trace_enabled(): bool ! ConfigError {
-    if env_get("RUNTIME_NATIVE_STACK_TRACE") is raw {
+    if read_env("RUNTIME_NATIVE_STACK_TRACE") is raw {
         return parse_console_enabled(raw)!;
     }
     return false;
@@ -249,10 +259,10 @@ fn load_line(raw: string): i32 {
             return 2;
         }
     }
-    if env_get(key.clone()) is existing {
+    if read_env(key.clone()) is existing {
         return 0;
     }
-    env_set(key, value) catch (code) {
+    write_env(key, value) catch (code) {
         return 1;
     };
     return 0;
@@ -261,7 +271,7 @@ fn load_line(raw: string): i32 {
 pub fn load_dotenv(): i32 {
     var path = ".env";
     var required = false;
-    if env_get("DOTENV") is configured {
+    if read_env("DOTENV") is configured {
         if configured.len() == 0 {
             return 0;
         }
