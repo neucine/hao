@@ -110,4 +110,26 @@ if [ ! -f "$install/lib/libuv.a" ]; then
     fi
 fi
 
-cargo build --release --locked --manifest-path "$repo_root/libs/transpiler/Cargo.toml"
+transpiler_target_args=
+transpiler_output=
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        # Cyna links Windows builds with MinGW (x86_64-pc-windows-gnu). A
+        # default MSVC Rust build imports ucrt symbols such as
+        # `__declspec(dllimport) _snwprintf_s`, which the GNU linker cannot
+        # resolve.
+        rust_target=x86_64-pc-windows-gnu
+        if command -v rustup >/dev/null 2>&1; then
+            rustup target add "$rust_target" >/dev/null
+        fi
+        transpiler_target_args="--target $rust_target"
+        transpiler_output="${CARGO_TARGET_DIR:-$repo_root/libs/transpiler/target}/$rust_target/release"
+        ;;
+esac
+cargo build --release --locked $transpiler_target_args \
+    --manifest-path "$repo_root/libs/transpiler/Cargo.toml"
+if [ -n "$transpiler_output" ]; then
+    mkdir -p "$repo_root/libs/transpiler/target/release"
+    cp "$transpiler_output/libhao_transpiler.a" \
+        "$repo_root/libs/transpiler/target/release/libhao_transpiler.a"
+fi
