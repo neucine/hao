@@ -3,7 +3,7 @@ set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$repo_root"
-cyna_revision=85b0b080484e9b1e5f57e5e6e41935cee589d6b6
+cyna_revision=76fac5d930f57646a1e1955d6d2da18853479801
 cyna_source=${HAO_CYNA_SOURCE:-"$repo_root/.deps/cyna-source"}
 if ! git -C "$cyna_source" rev-parse --git-dir >/dev/null 2>&1; then
     git clone --quiet https://github.com/neucine/cyna.git "$cyna_source"
@@ -20,7 +20,7 @@ if [ "$actual_revision" != "$cyna_revision" ]; then
     git -C "$cyna_source" fetch --quiet --tags origin
     git -C "$cyna_source" checkout --quiet --detach "$cyna_revision"
 fi
-zig_libs_revision=a91b58271be94a4e402a856403fe0fa83add1709
+zig_libs_revision=c5b61fbdd2c7c02d875212e7111a27be3aaf2f17
 zig_libs_source="$(dirname "$cyna_source")/zig-libs"
 if ! git -C "$zig_libs_source" rev-parse --git-dir >/dev/null 2>&1; then
     git clone --quiet https://github.com/neucine/zig-libs.git "$zig_libs_source"
