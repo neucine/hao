@@ -65,6 +65,23 @@ pub fn new_object(context: Context): JsValue {
     return bridge.new_object(context);
 }
 
+// Build an object that inherits from an already populated prototype. Use this
+// when many objects share the same property set: the property values live on
+// the prototype and are created once instead of once per object. `proto` is
+// borrowed, so the caller keeps owning it.
+pub fn new_object_proto(context: Context, proto: JsValue): JsValue {
+    return bridge.new_object_proto(context, proto);
+}
+
+pub fn context_serial(context: Context): i64 {
+    return bridge.context_serial(context) as i64;
+}
+
+// Make an object immutable, so a value shared between objects cannot be
+// replaced by one of them. Returns false when the engine refused.
+pub fn freeze_object(context: Context, object: JsValue): bool {
+    return bridge.freeze_object(context, object) == 0;
+}
 pub fn new_array(context: Context): JsValue {
     return bridge.new_array(context);
 }

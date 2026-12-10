@@ -29,6 +29,11 @@ pub extern c("hao_test_print_load") fn test_print_load(index: c_size_t, total: c
 pub extern c("hao_global_install_timer") fn install_timer_native(handle: c_size_t): c_int;
 pub extern c("hao_error_eval") fn eval_source(context: *c_void, source: *const c_uchar, length: c_size_t): c_int;
 pub extern c("hao_error_install_stack_capture") fn install_stack_capture(context: *c_void): void;
+// Identity of the hao runtime owning this JSContext, or 0 when none does.
+// The serial rises once per runtime created in the process, so a host can
+// tell a live context from a recycled address left behind by one that was
+// freed. Hosts that cache JSValue handles must key them on this value.
+pub extern c("hao_context_serial") fn context_serial(context: *c_void): c_llong;
 
 pub type Context = *c_void;
 pub c struct JsValue {
@@ -67,6 +72,15 @@ pub extern c("JS_NewCFunction2") fn new_c_function(context: Context,
     magic: c_int
 ): JsValue;
 pub extern c("JS_NewObject") fn new_object(context: Context): JsValue;
+// Create an empty object that inherits from `proto`, which must already be
+// populated. QuickJS caches one shape per prototype, so the new object starts
+// from that shape instead of walking a shape transition for every property it
+// is given. Reading an inherited property costs one extra prototype lookup, and
+// writing one adds an own property that shadows the inherited value. `proto` is
+// borrowed, not consumed.
+pub extern c("JS_NewObjectProto") fn new_object_proto(context: Context,
+    proto: JsValue
+): JsValue;
 pub extern c("JS_NewArray") fn new_array(context: Context): JsValue;
 pub extern c("JS_NewArrayFrom") fn new_array_from(context: Context,
     count: c_int, values: *const JsValue
@@ -108,6 +122,11 @@ pub extern c("JS_NewAtomLen") fn new_atom_len(context: Context,
 ): c_uint;
 pub extern c("JS_SetProperty") fn set_property(context: Context,
     object: JsValue, property: c_uint, value: JsValue
+): c_int;
+// Make an object immutable: existing properties become non-writable and
+// non-configurable, and no new property may be added. `obj` is borrowed.
+pub extern c("JS_FreezeObject") fn freeze_object(context: Context,
+    obj: JsValue
 ): c_int;
 pub extern c("JS_FreeAtom") fn free_atom(context: Context,
     atom: c_uint

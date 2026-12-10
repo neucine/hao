@@ -81,6 +81,10 @@ typedef struct HaoRuntime {
     JSRuntime *runtime;
     JSContext *context;
     uv_loop_t *loop;
+    /* Identifies this context across the process. A freed context's pointer
+       can be reused by a later runtime, so hosts that cache JSValue handles
+       keyed by the context pointer need this serial to notice the reuse. */
+    uint64_t context_serial;
     JSContext *rejection_context;
     JSValue rejection;
     bool has_rejection;
@@ -264,6 +268,23 @@ int hao_embed_bytes_valid(const unsigned char *pointer, size_t length) {
     return pointer != NULL || length == 0;
 }
 
+/* Serial for the context behind this JSContext pointer, or 0 when the
+   pointer does not belong to a live hao runtime. Pair it with the pointer to
+   key anything cached per context: malloc can hand a new runtime the address
+   of a freed one, and the serial is what makes that reuse visible. */
+uint64_t hao_context_serial(const void *context) {
+    if (!context) return 0;
+    HaoRuntime *host = (HaoRuntime *)JS_GetContextOpaque((JSContext *)context);
+    if (!host || host->context != (JSContext *)context) return 0;
+    return host->context_serial;
+}
+
+static uint64_t hao_next_context_serial(void) {
+    static uint64_t counter = 0;
+    counter += 1;
+    return counter;
+}
+
 void hao_embed_clear_error(uintptr_t handle) {
     if (!handle) return;
     HaoRuntime *host = (HaoRuntime *)handle;
@@ -337,6 +358,7 @@ uintptr_t hao_runtime_new(size_t stack_size, size_t gc_threshold, size_t thread_
         hao_free(host);
         return 0;
     }
+    host->context_serial = hao_next_context_serial();
     host->loop = hao_async_uv_new();
     if (!host->loop) {
         JS_FreeContext(host->context);
