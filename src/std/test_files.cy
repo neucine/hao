@@ -1,13 +1,13 @@
-import { ls, exists, FileKind } from std.fs;
+import { list_dir, exists, FileKind } from std.fs;
 import { join } from std.path;
 
 fn is_directory(path: string): bool {
-    const entries = ls(path) catch (code) { return false; };
+    const entries = list_dir(path) catch (code) { return false; };
     return true;
 }
 
 pub fn collect(path: string, files: &List<string>): i32 {
-    const entries = ls(path.clone()) catch (code) {
+    const entries = list_dir(path.clone()) catch (code) {
         const present = exists(path.clone()) catch (error) => false;
         if present {
             files.push(path);

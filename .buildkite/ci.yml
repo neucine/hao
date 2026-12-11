@@ -1,0 +1,13 @@
+steps:
+  - label: ":mag: Hao checks"
+    key: source-checks
+    command: .buildkite/scripts/fast-checks.sh
+    agents:
+      queue: macos-local
+
+  - label: ":abacus: Zig source inventory"
+    key: source-inventory
+    command: .buildkite/scripts/source-inventory.sh
+    soft_fail: true
+    agents:
+      queue: macos-local

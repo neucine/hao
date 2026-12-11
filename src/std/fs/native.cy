@@ -1,4 +1,4 @@
-import { exists, write_bytes } from std.fs;
+import { exists, write } from std.fs;
 import { copy_bytes, copy_output, text_from_c } from .c_bytes;
 import { allocate as runtime_alloc } from .runtime_allocator;
 import { read_bytes_limited } from .file_bytes;
@@ -43,7 +43,7 @@ pub fn fs_exists(path_pointer: *const c_uchar): c_int {
 pub fn fs_write(path_pointer: *const c_uchar, data_pointer: *const c_uchar, length: c_size_t): c_int {
     const path = text_from_c(path_pointer);
     const content = copy_bytes(data_pointer, length as usize);
-    write_bytes(path, content[..]) catch (code) {
+    write(path, content[..]) catch (code) {
         return 1;
     };
     return 0;

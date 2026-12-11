@@ -1,4 +1,4 @@
-import { write_file } from std.fs;
+import { write } from std.fs;
 import { join } from std.path;
 import { Env, exe_path } from std.process;
 import { Value, stringify } from std.json;
@@ -29,7 +29,7 @@ pub fn install(): i32 {
     const executable_json = stringify(&executable_value, false);
     const content = $"\{\"argv\":[{executable_json},\"jupyter\",\"--connection-file\",\"\{connection_file\}\"],\"display_name\":\"Hao (TypeScript)\",\"language\":\"typescript\",\"metadata\":\{\"debugger\":false\}\}";
     const path = join2(directory, "kernel.json");
-    write_file(path.clone(), content) catch (code) { return 1; };
+    write(path.clone(), content) catch (code) { return 1; };
     println($"Installed kernel to {path}");
     return 0;
 }
