@@ -1,4 +1,4 @@
-import { mkdir, exists } from std.fs;
+import { make_dir, exists } from std.fs;
 import { dirname } from std.path;
 import { HaoReadError, read_bytes_limited } from .file_bytes;
 
@@ -61,7 +61,7 @@ pub fn make_path(path: string): i32 {
     if make_path(parent) != 0 {
         return 1;
     }
-    mkdir(path.clone()) catch (code) {
+    make_dir(path.clone()) catch (code) {
         const created = exists(path) catch (other) => false;
         if not created {
             return 1;
