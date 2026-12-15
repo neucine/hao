@@ -1,12 +1,11 @@
 import { write } from std.fs;
 import { join } from std.path;
-import { Env, exe_path } from std.process;
+import { exe_path, getenv } from std.process;
 import { Value, stringify } from std.json;
 import { make_path } from .fs;
 
 fn read_env(key: string): ?string {
-    var env = Env.load() catch (problem) { return none; };
-    return env[key];
+    return getenv(key);
 }
 
 fn join2(first: string, second: string): string {

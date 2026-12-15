@@ -1,17 +1,16 @@
 import { exists } from std.fs;
 import { read_file_limited } from .fs;
-import { Env, ProcessError } from std.process;
+import { ProcessError, getenv, setenv } from std.process;
 
 import { script_read_error } from .fs;
 
 fn read_env(key: string): ?string {
-    var env = Env.load() catch (problem) { return none; };
-    return env[key];
+    return getenv(key);
 }
 
 fn write_env(key: string, value: string): void ! ProcessError {
-    var env = Env.load()!;
-    env.set(key, value)!;
+    setenv(key, value)!;
+    return;
 }
 
 pub enum ConfigError: i32 {

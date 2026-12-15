@@ -1,14 +1,13 @@
 import { exists } from std.fs;
 import { read_file_limited } from .fs;
 import { dirname, join } from std.path;
-import { Env } from std.process;
+import { getenv } from std.process;
 import { Value, parse } from std.json;
 import { copy_output, text_from_c } from .c_bytes;
 import { is_addon_path } from .addon;
 
 fn read_env(key: string): ?string {
-    var env = Env.load() catch (problem) { return none; };
-    return env[key];
+    return getenv(key);
 }
 
 fn path_exists(path: string): bool {
