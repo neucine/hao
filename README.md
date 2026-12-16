@@ -10,8 +10,9 @@ Hao's built-in `std:` modules for files, HTTP, processes, tests, and more.
 
 ## Get started
 
-Hao currently builds on macOS arm64. The build downloads and compiles its pinned
-Cyna compiler. Install Zig 0.17.0, Git, Python 3, curl, and a C compiler first.
+Hao currently builds on macOS arm64. Install Cyna 0.9.3, Git, Python 3, curl,
+Rust, CMake, and a C compiler first. The build uses `cyna` from `PATH` unless
+`HAO_CYNA_BIN` is set.
 
 ```sh
 git clone https://github.com/neucine/hao.git

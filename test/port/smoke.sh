@@ -4,7 +4,7 @@ set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 runtime=${HAO_RUNTIME:-"$repo_root/build/hao-cyna"}
 embed_library=${HAO_EMBED_LIB:-"$repo_root/build/libhao-cyna-embed.a"}
-cyna_bin=${HAO_CYNA_BIN:-"${HAO_CYNA_SOURCE:-$repo_root/.deps/cyna-source}/zig-out/bin/cyna"}
+cyna_bin=$(command -v "${HAO_CYNA_BIN:-cyna}")
 fixture_dir=$(mktemp -d)
 trap 'rm -rf "$fixture_dir"' EXIT HUP INT TERM
 clang "$repo_root/test/port/runtime_allocator_test.c" \

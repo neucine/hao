@@ -5,13 +5,13 @@ The `main` branch contains the Cyna implementation. Its version is recorded in
 version output. Keep those
 values together when preparing a release.
 
-Before tagging, build and verify on Apple Silicon macOS with Zig 0.17.0:
+Before tagging, build and verify on Apple Silicon macOS with Cyna 0.9.3:
 
 ```sh
 sh build.sh
-.deps/cyna-source/zig-out/bin/cyna check .
-.deps/cyna-source/zig-out/bin/cyna check cyna.lib.toml
-.deps/cyna-source/zig-out/bin/cyna check cyna.jupyter-connection.toml
+cyna check .
+cyna check cyna.lib.toml
+cyna check cyna.jupyter-connection.toml
 sh test/port/smoke.sh
 ./build/hao-cyna test test/e2e
 ```
@@ -24,5 +24,5 @@ A release package should include the CLI, the `build/modules` directory,
 metadata and dependency libraries.
 
 The hosted workflow currently checks source, TypeScript declarations, and C
-headers. Binary publishing waits for a distributable pinned Cyna toolchain.
-The previous Zig release process remains available on the `legacy` branch.
+headers. Binary publishing must use the released Cyna 0.9.3 toolchain. The
+previous Zig release process remains available on the `legacy` branch.

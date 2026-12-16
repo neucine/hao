@@ -5,7 +5,8 @@ repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 runtime=${1:-"$repo_root/build/hao-cyna"}
 modules=${2:-"$repo_root/build/modules"}
 embed_library=${3:-"$repo_root/build/libhao-cyna-embed.a"}
-cyna_bin=${4:-"${HAO_CYNA_SOURCE:-$repo_root/.deps/cyna-source}/zig-out/bin/cyna"}
+cyna_candidate=${4:-${HAO_CYNA_BIN:-cyna}}
+cyna_bin=$(command -v "$cyna_candidate")
 fixture_dir=$(mktemp -d)
 trap 'rm -rf "$fixture_dir"' EXIT HUP INT TERM
 
