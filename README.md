@@ -10,7 +10,7 @@ Hao's built-in `std:` modules for files, HTTP, processes, tests, and more.
 
 ## Get started
 
-Hao currently builds on macOS arm64. Install Cyna 0.9.3, Git, Python 3, curl,
+Hao currently builds on macOS arm64. Install Cyna 0.9.4, Git, Python 3, curl,
 Rust, CMake, and a C compiler first. The build uses `cyna` from `PATH` unless
 `HAO_CYNA_BIN` is set.
 

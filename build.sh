@@ -4,11 +4,13 @@ set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$repo_root"
 
-if ! cyna_bin=$(command -v "${HAO_CYNA_BIN:-cyna}"); then
-    echo 'Hao requires Cyna 0.9.3 on PATH or in HAO_CYNA_BIN' >&2
+cyna_bin="${HAO_CYNA_BIN:-${CYNA:-cyna}}"
+if ! cyna_bin=$(command -v "$cyna_bin"); then
+    echo 'Hao requires Cyna 0.9.4 on PATH or in HAO_CYNA_BIN' >&2
     exit 1
 fi
-required_cyna='cyna 0.9.3'
+required_version="${CYNA_EXPECT_VERSION:-0.9.4}"
+required_cyna="cyna $required_version"
 if ! installed_cyna=$("$cyna_bin" version 2>&1); then
     echo "Hao requires $required_cyna; could not run $cyna_bin" >&2
     exit 1
